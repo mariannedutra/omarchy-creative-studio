@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# resolve-script-output — show the output of the last CreativeStudio_* script run from Resolve's Scripts menu.
+# In free Resolve, print() goes to /dev/null, so the scripts raise error() and the text lands in ResolveDebug.txt.
+#   resolve-script-output [N]    (N = how many recent runs; default 1)
+LOG="$HOME/.local/share/DaVinciResolve/logs/ResolveDebug.txt"
+[[ -f $LOG ]] || { echo "no Resolve log yet: $LOG"; exit 1; }
+n="${1:-1}"
+awk '/\[CS-BEGIN\]/{b=""; p=1; next} /\[CS-END\]/{p=0; blocks[++k]=b; next} p{b=b $0 "\n"}
+     END{s=k-'"$n"'+1; if(s<1)s=1; for(i=s;i<=k;i++){printf "%s", blocks[i]; if(i<k) print "-----"}}' "$LOG"

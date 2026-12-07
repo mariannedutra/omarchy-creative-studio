@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Creative Studio template: kinetic-type — kinetic typography: short punchy phrases (6 s)
+         Edit only the :root block (brand) and the CONTENT block. Formats: ../../hf-format kinetic-type <portrait|square|4k> -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        /* BRAND — swap in your palette and fonts */
+        --bg: #0b0d12;
+        --ink: #f4f5f8;
+        --muted: #9aa3b5;
+        --accent: #7c5cff;
+        --accent-2: #22d3a6;
+        --font-display: "Roboto", "Noto Sans", sans-serif;
+        --font-mono: "JetBrainsMono NF", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .stage { display: grid; place-items: center; }
+      .ph { position: absolute; font-size: 12vmin; font-weight: 900; letter-spacing: -0.04em; text-align: center; opacity: 0; line-height: 1; }
+      .ph em { font-style: normal; color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <div id="scene-1" class="clip stage" data-start="0" data-duration="6" data-track-index="0">
+        <!-- CONTENT: one phrase per .ph; the rhythm is in the JS (BEAT) -->
+        <div class="ph">CODE</div>
+        <div class="ph">BECOMES</div>
+        <div class="ph"><em>VIDEO</em></div>
+        <div class="ph" style="font-size:7vmin">without opening an editor</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const BEAT = 1.2;
+      const fx = [
+        { from: { scale: 3, opacity: 0, filter: "blur(2vmin)" } },
+        { from: { x: "-60vmin", opacity: 0 } },
+        { from: { rotation: -12, scale: 0.2, opacity: 0 } },
+        { from: { y: "20vmin", opacity: 0 } }
+      ];
+      gsap.utils.toArray(".ph").forEach((el, i) => {
+        const t = 0.2 + i * BEAT;
+        tl.fromTo(el, fx[i % fx.length].from, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, filter: "blur(0vmin)", duration: 0.45, ease: "expo.out" }, t);
+        if (i < 3) tl.to(el, { opacity: 0, scale: 0.85, duration: 0.25, ease: "power2.in" }, t + BEAT - 0.25);
+      });
+      tl.to(".ph", { opacity: 0, duration: 0.4 }, 5.5);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

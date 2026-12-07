@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# hf-format — copy a HyperFrames template into another format.
+#   hf-format <template> <format> [destination]
+#   formats: landscape (1920x1080) | portrait (1080x1920) | square (1080x1080) | 4k (3840x2160)
+#   default destination: ~/CreativeStudio/Projects/Experiments/<template>-<format>
+# The templates use vmin units and @media (orientation), so the layout adapts; check it with
+#   npx hyperframes snapshot <destination> --at 1,3
+# For 4K from a 1080p project, prefer rendering with --resolution 4k (same composition, higher DPR).
+set -euo pipefail
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+tpl=${1:?usage: hf-format <template> <landscape|portrait|square|4k> [destination]}
+fmt=${2:?format}
+src="$HERE/templates/$tpl"
+[[ -d $src ]] || { echo "template not found: $src" >&2; ls "$HERE/templates" >&2; exit 1; }
+case "$fmt" in
+  landscape) W=1920; H=1080 ;;
+  portrait)  W=1080; H=1920 ;;
+  square)    W=1080; H=1080 ;;
+  4k)        W=3840; H=2160 ;;
+  *) echo "invalid format: $fmt" >&2; exit 2 ;;
+esac
+dst=${3:-${CREATIVE_STUDIO_DIR:-$HOME/CreativeStudio}/Projects/Experiments/$tpl-$fmt}
+if [[ -e $dst ]]; then echo "already exists, not overwriting: $dst" >&2; exit 1; fi
+mkdir -p "$(dirname "$dst")"
+cp -r "$src" "$dst"
+rm -rf "$dst/.hyperframes"
+sed -i -E \
+  -e "s/content=\"width=[0-9]+, height=[0-9]+\"/content=\"width=$W, height=$H\"/" \
+  -e "s/width: 1920px; height: 1080px;/width: ${W}px; height: ${H}px;/" \
+  -e "s/data-width=\"[0-9]+\" data-height=\"[0-9]+\"/data-width=\"$W\" data-height=\"$H\"/" \
+  "$dst/index.html"
+echo "$dst  (${W}x${H})"

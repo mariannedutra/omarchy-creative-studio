@@ -1,0 +1,12 @@
+# Environments, caches and generated output never go in the repo
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+dist/
+out/
+output/
+renders/
+media/
+.hyperframes/
+runs/

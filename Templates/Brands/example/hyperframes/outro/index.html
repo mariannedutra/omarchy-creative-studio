@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Creative Studio template: outro — closing screen with areas for YouTube's end screen (8 s)
+         Edit only the :root block (brand) and the CONTENT block. Render: creative-studio render-brand <brand> --format 16x9|9x16|both -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        /* BRAND — swap in your palette and fonts */
+        --bg: #0b0d12;
+        --ink: #f4f5f8;
+        --muted: #9aa3b5;
+        --accent: #7c5cff;
+        --accent-2: #22d3a6;
+        --font-display: "Roboto", "Noto Sans", sans-serif;
+        --font-mono: "JetBrainsMono NF", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .wrap { display: grid; grid-template-rows: auto 1fr auto; padding: 6vmin; gap: 4vmin; }
+      .thanks { font-size: 7vmin; font-weight: 900; text-align: center; opacity: 0; }
+      .slots { display: flex; gap: 4vmin; justify-content: center; align-items: center; }
+      .slot { width: 42vmin; aspect-ratio: 16/9; border: 0.4vmin dashed var(--muted); border-radius: 2vmin;
+              display: grid; place-items: center; color: var(--muted); font-size: 2.4vmin; opacity: 0; }
+      .sub { width: 18vmin; height: 18vmin; border-radius: 50%; background: var(--accent); display: grid; place-items: center;
+             font-weight: 800; font-size: 2.4vmin; text-align: center; opacity: 0; transform: scale(0.5); }
+      .handles { display: flex; justify-content: center; gap: 5vmin; font-size: 3vmin; color: var(--muted); }
+      .handles span { opacity: 0; }
+      @media (orientation: portrait) { .wrap { padding: 14vh 6vmin 10vh; } .thanks { font-size: 8vmin; } .slots { flex-direction: column; gap: 5vmin; } .slot { width: 72vmin; } .sub { width: 24vmin; height: 24vmin; font-size: 3.2vmin; } .handles { flex-direction: column; align-items: center; gap: 2vmin; font-size: 4vmin; } }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="scene-1" class="clip wrap" data-start="0" data-duration="8" data-track-index="0">
+        <!-- CONTENT: the dashed boxes mark where the end-screen elements go -->
+        <div class="thanks" id="thanks">Thanks for watching!</div>
+        <div class="slots">
+          <div class="slot">next video</div>
+          <div class="sub" id="sub">SUBSCRIBE</div>
+          <div class="slot">playlist</div>
+        </div>
+        <div class="handles"><span>@yourchannel</span><span>yoursite.dev</span><span>/github</span></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#thanks", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.1)
+        .from("#thanks", { y: "-4vmin", duration: 0.7, ease: "power3.out" }, 0.1)
+        .to(".slot", { opacity: 1, duration: 0.6, stagger: 0.15 }, 0.6)
+        .to("#sub", { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.5)" }, 0.9)
+        .to("#sub", { scale: 1.08, duration: 0.5, yoyo: true, repeat: 7, ease: "sine.inOut" }, 1.6)
+        .to(".handles span", { opacity: 1, duration: 0.5, stagger: 0.12 }, 1.2)
+        .to(".wrap", { opacity: 0, duration: 0.5 }, 7.5);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

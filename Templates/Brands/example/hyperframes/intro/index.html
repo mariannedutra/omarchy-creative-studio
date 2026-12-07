@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Creative Studio template: intro — opening title (5 s)
+         Edit only the :root block (brand) and the CONTENT block. Render: creative-studio render-brand <brand> --format 16x9|9x16|both -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        /* BRAND — swap in your palette and fonts */
+        --bg: #0b0d12;
+        --ink: #f4f5f8;
+        --muted: #9aa3b5;
+        --accent: #7c5cff;
+        --accent-2: #22d3a6;
+        --font-display: "Roboto", "Noto Sans", sans-serif;
+        --font-mono: "JetBrainsMono NF", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vmin; }
+      .bar { width: 0; height: 1vmin; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 1vmin; }
+      .title { font-size: 11vmin; font-weight: 900; letter-spacing: -0.04em; display: flex; }
+      .title span { display: inline-block; opacity: 0; transform: translateY(4vmin); }
+      .subtitle { font-size: 3.4vmin; color: var(--muted); letter-spacing: 0.3em; text-transform: uppercase; opacity: 0; }
+      .glow { position: absolute; width: 80vmin; height: 80vmin; left: 50%; top: 50%; 
+              background: radial-gradient(circle, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="5" data-width="1920" data-height="1080">
+      <div class="glow" id="glow"></div>
+      <div id="scene-1" class="clip stage" data-start="0" data-duration="5" data-track-index="0">
+        <!-- CONTENT -->
+        <div class="title" id="title" data-text="YOUR CHANNEL"></div>
+        <div class="bar" id="bar"></div>
+        <div class="subtitle" id="subtitle">technology · code · design</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const titleEl = document.getElementById("title");
+      titleEl.innerHTML = [...titleEl.dataset.text].map(c => `<span>${c === " " ? "&nbsp;" : c}</span>`).join("");
+      tl.fromTo(".glow", { xPercent: -50, yPercent: -50, scale: 0.6, opacity: 0 }, { xPercent: -50, yPercent: -50, scale: 1, opacity: 1, duration: 1.4, ease: "power2.out" }, 0)
+        .to("#title span", { opacity: 1, y: 0, duration: 0.6, ease: "back.out(2)", stagger: 0.05 }, 0.2)
+        .to("#bar", { width: "40vmin", duration: 0.7, ease: "power3.inOut" }, 0.9)
+        .fromTo("#subtitle", { opacity: 0, y: "2vmin" }, { opacity: 1, y: 0, duration: 0.9, ease: "power2.out" }, 1.3)
+        .to(".stage", { scale: 1.06, duration: 3.5, ease: "none" }, 0.8)
+        .to(".stage, .glow", { opacity: 0, duration: 0.5, ease: "power2.in" }, 4.4);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

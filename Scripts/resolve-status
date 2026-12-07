@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# resolve-status — show what in ~/Videos is ready for DaVinci Resolve and what is still missing.
+# Pairing: originals/<name>.* ↔ resolve_ready/**/<name>.mov   (folders: see resolve-prep)
+set -u
+V="${VIDEOS_DIR:-$HOME/Videos}"
+read -r -a SECTIONS <<<"${RESOLVE_SECTIONS:-a-roll b-roll animation}"
+INBOX="${RESOLVE_INBOX:-_inbox}"; ORIG="${RESOLVE_ORIGINALS:-originals}"
+G=$'\e[32m'; Y=$'\e[33m'; R=$'\e[31m'; D=$'\e[2m'; B=$'\e[1m'; N=$'\e[0m'
+pend=0; found=0
+
+codec() { ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,profile,width,height \
+  -of csv=p=0 "$1" 2>/dev/null | head -1; }
+
+for sec in "${SECTIONS[@]}"; do
+  [ -d "$V/$sec" ] || continue
+  found=1
+  echo "${B}== $sec${N}"
+  declare -A ready=()
+  while IFS= read -r -d '' f; do
+    b=$(basename "$f"); ready["${b%.*}"]="${f#"$V/$sec/resolve_ready/"}"
+  done < <(find "$V/$sec/resolve_ready" -type f -iname '*.mov' -print0 2>/dev/null)
+
+  declare -A seen=()
+  while IFS= read -r -d '' f; do
+    b=$(basename "$f"); k="${b%.*}"; seen[$k]=1
+    if [ -n "${ready[$k]:-}" ]; then
+      echo "  ${G}✔${N} ${ready[$k]}"
+    else
+      echo "  ${R}✘ not converted:${N} $ORIG/$b ${D}($(codec "$f"))${N}"; pend=$((pend+1))
+    fi
+  done < <(find "$V/$sec/$ORIG" -type f -print0 2>/dev/null | sort -z)
+
+  for k in "${!ready[@]}"; do
+    [ -n "${seen[$k]:-}" ] || echo "  ${G}✔${N} ${ready[$k]} ${D}(no original kept)${N}"
+  done | sort
+
+  # Everything in resolve_ready should be DNxHR/DNxHD/ProRes
+  while IFS= read -r -d '' f; do
+    c=$(codec "$f")
+    case "$c" in dnxhd*|prores*) ;; *) echo "  ${Y}! unexpected codec in resolve_ready:${N} ${f#"$V/"} ($c)"; pend=$((pend+1));; esac
+  done < <(find "$V/$sec/resolve_ready" -type f -print0 2>/dev/null)
+
+  n=$(find "$V/$sec/$INBOX" -type f 2>/dev/null | wc -l)
+  [ "$n" -gt 0 ] && { echo "  ${Y}⏳ $n file(s) in $INBOX/ — run: resolve-prep${N}"; pend=$((pend+n)); }
+  unset ready seen
+done
+
+echo
+if [ "$found" -eq 0 ]; then echo "No sections in $V (${SECTIONS[*]}). Make one with: mkdir -p $V/a-roll/$INBOX"
+elif [ "$pend" -eq 0 ]; then echo "${G}Everything is ready for Resolve.${N}"
+else echo "${Y}$pend item(s) need attention.${N}"; fi

@@ -1,0 +1,234 @@
+{
+ "budget_gb": 50,
+ "models": [
+  {
+   "id": "z-image-turbo",
+   "tier": "essential",
+   "task": "text → image (fast, 8 steps)",
+   "license": "Apache-2.0",
+   "commercial": true,
+   "vram": "~8 GB (int8)",
+   "workflow": "image/z-image-turbo_t2i.json",
+   "files": [
+    {
+     "repo": "Comfy-Org/Z-Image-Turbo",
+     "path": "split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors",
+     "dir": "diffusion_models",
+     "name": "z_image_turbo_int8_convrot.safetensors",
+     "size": 6201001296,
+     "sha256": "be517ebd47c912a5626a588e1aeea43e6be4a43c0cdcd2b48a2a780d9f358635",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/diffusion_models/z_image_turbo_int8_convrot.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Z-Image-Turbo",
+     "path": "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+     "dir": "text_encoders",
+     "name": "qwen_3_4b_fp8_mixed.safetensors",
+     "size": 5631994051,
+     "sha256": "72450b19758172c5a7273cf7de729d1c17e7f434a104a00167624cba94f68f15",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Z-Image-Turbo",
+     "path": "split_files/vae/ae.safetensors",
+     "dir": "vae",
+     "name": "ae.safetensors",
+     "size": 335304388,
+     "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/vae/ae.safetensors"
+    }
+   ]
+  },
+  {
+   "id": "flux2-klein-4b",
+   "tier": "essential",
+   "task": "image editing from references (character consistency) + text → image",
+   "license": "Apache-2.0",
+   "commercial": true,
+   "vram": "~8 GB (fp8)",
+   "workflow": "image/flux2-klein_edit.json",
+   "files": [
+    {
+     "repo": "black-forest-labs/FLUX.2-klein-4b-fp8",
+     "path": "flux-2-klein-4b-fp8.safetensors",
+     "dir": "diffusion_models",
+     "name": "flux-2-klein-4b-fp8.safetensors",
+     "size": 4070624520,
+     "sha256": "97ed34fe0567e436200f2faee3939b88f2b5d99f8af2a4dc16532c4245c0ccb6",
+     "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Flux-2-Klein-4B",
+     "path": "split_files/vae/flux2-vae.safetensors",
+     "dir": "vae",
+     "name": "flux2-vae.safetensors",
+     "size": 336211292,
+     "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Z-Image-Turbo",
+     "path": "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+     "dir": "text_encoders",
+     "name": "qwen_3_4b_fp8_mixed.safetensors",
+     "size": 5631994051,
+     "sha256": "72450b19758172c5a7273cf7de729d1c17e7f434a104a00167624cba94f68f15",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors"
+    }
+   ]
+  },
+  {
+   "id": "wan22-ti2v-5b",
+   "tier": "optional",
+   "task": "text/image → 720p video (up to ~5 s)",
+   "license": "Apache-2.0",
+   "commercial": true,
+   "vram": "~11 GB with native offload",
+   "workflow": "video/wan22-5b_ti2v.json",
+   "files": [
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+     "dir": "diffusion_models",
+     "name": "wan2.2_ti2v_5B_fp16.safetensors",
+     "size": 9999658848,
+     "sha256": "456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+     "dir": "text_encoders",
+     "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+     "size": 6735906897,
+     "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/vae/wan2.2_vae.safetensors",
+     "dir": "vae",
+     "name": "wan2.2_vae.safetensors",
+     "size": 1409400960,
+     "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/vae/wan2.2_vae.safetensors"
+    }
+   ],
+   "note": "720p only; local video generation on 12 GB is slow and short — web generators may suit you better"
+  },
+  {
+   "id": "birefnet",
+   "tier": "essential",
+   "task": "remove background → PNG with alpha",
+   "license": "MIT",
+   "commercial": true,
+   "vram": "~2 GB",
+   "workflow": "utility/remove-background.json",
+   "files": [
+    {
+     "repo": "Comfy-Org/BiRefNet",
+     "path": "background_removal/birefnet.safetensors",
+     "dir": "background_removal",
+     "name": "birefnet.safetensors",
+     "size": 444473596,
+     "sha256": "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154",
+     "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors"
+    }
+   ]
+  },
+  {
+   "id": "sdxl-base",
+   "tier": "optional",
+   "task": "text → image; the largest ControlNet/LoRA/IP-Adapter ecosystem",
+   "license": "CreativeML OpenRAIL++-M",
+   "commercial": true,
+   "vram": "~8 GB",
+   "files": [
+    {
+     "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+     "path": "sd_xl_base_1.0.safetensors",
+     "dir": "checkpoints",
+     "name": "sd_xl_base_1.0.safetensors",
+     "size": 6938078334,
+     "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
+     "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors"
+    }
+   ]
+  },
+  {
+   "id": "z-image-turbo-bf16",
+   "tier": "optional",
+   "task": "Z-Image at full precision (best quality, slower)",
+   "license": "Apache-2.0",
+   "commercial": true,
+   "vram": "12 GB+ (offload)",
+   "files": [
+    {
+     "repo": "Comfy-Org/Z-Image-Turbo",
+     "path": "split_files/diffusion_models/z_image_turbo_bf16.safetensors",
+     "dir": "diffusion_models",
+     "name": "z_image_turbo_bf16.safetensors",
+     "size": 12309866400,
+     "sha256": "2407613050b809ffdff18a4ac99af83ea6b95443ecebdf80e064a79c825574a6",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/main/split_files/diffusion_models/z_image_turbo_bf16.safetensors"
+    }
+   ]
+  },
+  {
+   "id": "wan22-lightx2v-i2v",
+   "tier": "experimental",
+   "task": "4-step LoRAs for Wan 14B I2V (only together with wan22-i2v-14b)",
+   "license": "Apache-2.0",
+   "commercial": true,
+   "vram": "—",
+   "files": [
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+     "dir": "loras",
+     "name": "wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+     "size": 1226977424,
+     "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+     "dir": "loras",
+     "name": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+     "size": 1226977424,
+     "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors"
+    }
+   ]
+  },
+  {
+   "id": "wan22-i2v-14b",
+   "tier": "experimental",
+   "task": "image → high-quality video (two 14B experts)",
+   "license": "Apache-2.0",
+   "commercial": true,
+   "vram": "> 12 GB: needs offload to RAM; slow",
+   "files": [
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+     "dir": "diffusion_models",
+     "name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+     "size": 14294742832,
+     "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors"
+    },
+    {
+     "repo": "Comfy-Org/Wan-2.2",
+     "path": "split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+     "dir": "diffusion_models",
+     "name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+     "size": 14294742832,
+     "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"
+    }
+   ]
+  }
+ ]
+}

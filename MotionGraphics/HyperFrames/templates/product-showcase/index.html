@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Creative Studio template: product-showcase — product showcase: image, highlights and price (8 s)
+         Edit only the :root block (brand) and the CONTENT block. Formats: ../../hf-format product-showcase <portrait|square|4k> -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        /* BRAND — swap in your palette and fonts */
+        --bg: #0b0d12;
+        --ink: #f4f5f8;
+        --muted: #9aa3b5;
+        --accent: #7c5cff;
+        --accent-2: #22d3a6;
+        --font-display: "Roboto", "Noto Sans", sans-serif;
+        --font-mono: "JetBrainsMono NF", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .wrap { display: flex; align-items: center; justify-content: center; gap: 7vmin; padding: 6vmin; }
+      .img { width: 48vmin; aspect-ratio: 1; border-radius: 4vmin; overflow: hidden; display: grid; place-items: center;
+             background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-size: 4vmin; font-weight: 800; transform: scale(0.8); opacity: 0; }
+      .img img { width: 100%; height: 100%; object-fit: cover; }
+      .info { display: flex; flex-direction: column; gap: 2.4vmin; max-width: 70vmin; }
+      .name { font-size: 7vmin; font-weight: 900; line-height: 1; }
+      .feat { font-size: 3.4vmin; color: var(--muted); opacity: 0; } .feat::before { content: "✦ "; color: var(--accent-2); }
+      .price { font-size: 6vmin; font-weight: 900; color: var(--accent-2); opacity: 0; }
+      @media (orientation: portrait) { .wrap { flex-direction: column; } .img { width: 60vmin; } }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="scene-1" class="clip wrap" data-start="0" data-duration="8" data-track-index="0">
+        <!-- CONTENT: replace the .img text with <img src="assets/product.png"> -->
+        <div class="img" id="img">PRODUCT</div>
+        <div class="info">
+          <div class="name" id="name">Product Name</div>
+          <div class="feat">Highlight number one</div>
+          <div class="feat">Highlight number two</div>
+          <div class="feat">Highlight number three</div>
+          <div class="price" id="price">$199</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#img", { opacity: 1, scale: 1, duration: 0.9, ease: "expo.out" }, 0.1)
+        .from("#name", { y: "4vmin", opacity: 0, duration: 0.6, ease: "power3.out" }, 0.4)
+        .to(".feat", { opacity: 1, duration: 0.4, stagger: 0.5 }, 1.1)
+        .from(".feat", { x: "3vmin", duration: 0.4, stagger: 0.5, ease: "power2.out" }, 1.1)
+        .to("#price", { opacity: 1, duration: 0.5 }, 3.0)
+        .from("#price", { scale: 1.6, duration: 0.6, ease: "back.out(2)" }, 3.0)
+        .to("#img", { rotation: 3, duration: 4, ease: "sine.inOut" }, 1)
+        .to(".wrap", { opacity: 0, duration: 0.5 }, 7.4);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Creative Studio template: lower-third — lower third with a transparent background (6 s) — render to MOV/PNG
+         Edit only the :root block (brand) and the CONTENT block. Render: creative-studio render-brand <brand> --format 16x9|9x16|both -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        /* BRAND — swap in your palette and fonts */
+        --bg: transparent;
+        --ink: #f4f5f8;
+        --muted: #9aa3b5;
+        --accent: #7c5cff;
+        --accent-2: #22d3a6;
+        --font-display: "Roboto", "Noto Sans", sans-serif;
+        --font-mono: "JetBrainsMono NF", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .lt { position: absolute; left: 6vmin; bottom: 10vmin; display: flex; align-items: stretch; }
+      .accent { width: 1.2vmin; background: var(--accent); transform: scaleY(0); transform-origin: bottom; }
+      .box { background: rgba(11,13,18,0.88); padding: 2vmin 3.5vmin; clip-path: inset(0 100% 0 0); }
+      .name { font-size: 4.6vmin; font-weight: 800; }
+      .role { font-size: 2.6vmin; color: var(--accent-2); margin-top: 0.6vmin; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <div id="scene-1" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="lt">
+          <div class="accent" id="accent"></div>
+          <div class="box" id="box">
+            <!-- CONTENT -->
+            <div class="name">First Last</div>
+            <div class="role">Software engineer · Teacher</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to("#accent", { scaleY: 1, duration: 0.35, ease: "power3.out" }, 0.1)
+        .to("#box", { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 0.3)
+        .from(".name, .role", { x: "-3vmin", opacity: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" }, 0.45)
+        .to("#box", { clipPath: "inset(0 100% 0 0)", duration: 0.45, ease: "power3.in" }, 5.2)
+        .to("#accent", { scaleY: 0, duration: 0.3, ease: "power3.in" }, 5.55);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

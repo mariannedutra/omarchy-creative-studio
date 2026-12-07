@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# resolve-prep — convert whatever is in ~/Videos/<section>/_inbox/ into files DaVinci Resolve on Linux edits well.
+#   _inbox/<topic>/clip.mp4  →  resolve_ready/<topic>/clip.mov   and the original moves to originals/clip.mp4
+# 10-bit (iPhone HLG etc.) → DNxHR HQX 10-bit, keeping the color tags.
+# 8-bit up to 1080p → DNxHR HQ; above 1080p → DNxHR SQ.  Audio → PCM 16-bit (Resolve on Linux cannot decode AAC).
+# The original is only moved after its conversion finished, and never overwritten.
+#   resolve-prep [--dry-run]
+# Folders (environment): VIDEOS_DIR (~/Videos), RESOLVE_SECTIONS ("a-roll b-roll animation"),
+#   RESOLVE_INBOX (_inbox), RESOLVE_ORIGINALS (originals).
+set -euo pipefail
+V="${VIDEOS_DIR:-$HOME/Videos}"
+read -r -a SECTIONS <<<"${RESOLVE_SECTIONS:-a-roll b-roll animation}"
+INBOX="${RESOLVE_INBOX:-_inbox}"; ORIG="${RESOLVE_ORIGINALS:-originals}"
+DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
+
+probe() { ffprobe -v error -select_streams v:0 -show_entries "stream=$2" -of default=nw=1:nk=1 "$1" | head -1; }
+
+shopt -s nullglob
+for sec in "${SECTIONS[@]}"; do
+  in="$V/$sec/$INBOX"; [ -d "$in" ] || continue
+  while IFS= read -r -d '' src; do
+    rel="${src#"$in/"}"; cat=$(dirname "$rel"); b=$(basename "$src"); k="${b%.*}"
+    [ "$cat" = "." ] && cat=""
+    out="$V/$sec/resolve_ready/${cat:+$cat/}$k.mov"
+    if [ -e "$out" ]; then echo "skipping (already there): ${out#"$V/"}"; continue; fi
+
+    pix=$(probe "$src" pix_fmt); w=$(probe "$src" width)
+    color=()
+    for t in color_primaries color_trc:color_transfer colorspace:color_space; do
+      opt="${t%%:*}"; key="${t#*:}"; val=$(probe "$src" "$key")
+      [ -n "$val" ] && [ "$val" != unknown ] && color+=("-$opt" "$val")
+    done
+    if [[ "$pix" == *10* || "$pix" == *12* ]]; then
+      v=(-c:v dnxhd -profile:v dnxhr_hqx -pix_fmt yuv422p10le); p="HQX 10-bit"
+    elif [ "${w:-0}" -le 1920 ]; then
+      v=(-c:v dnxhd -profile:v dnxhr_hq -pix_fmt yuv422p); p="HQ"
+    else
+      v=(-c:v dnxhd -profile:v dnxhr_sq -pix_fmt yuv422p); p="SQ"
+    fi
+
+    echo "→ $sec: $rel  →  ${out#"$V/"}  [DNxHR $p]"
+    [ "$DRY" -eq 1 ] && continue
+    mkdir -p "$(dirname "$out")" "$V/$sec/$ORIG"
+    ffmpeg -nostdin -hide_banner -loglevel error -stats -i "$src" -map 0:v:0 -map '0:a?' \
+      "${v[@]}" "${color[@]}" -c:a pcm_s16le "$out.part.mov"
+    mv "$out.part.mov" "$out"
+    mv -n "$src" "$V/$sec/$ORIG/$b"
+  done < <(find "$in" -type f ! -name '.*' -print0 | sort -z)
+  [ "$DRY" -eq 1 ] || find "$in" -mindepth 1 -type d -empty -delete
+done
+echo "Done. Check with: resolve-status"

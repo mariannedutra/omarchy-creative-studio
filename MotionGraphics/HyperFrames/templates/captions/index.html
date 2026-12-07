@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- Creative Studio template: captions — word-by-word animated captions, transparent background — data in WORDS (made by Faster Whisper)
+         Edit only the :root block (brand) and the CONTENT block. Formats: ../../hf-format captions <portrait|square|4k> -->
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      :root {
+        /* BRAND — swap in your palette and fonts */
+        --bg: transparent;
+        --ink: #f4f5f8;
+        --muted: #9aa3b5;
+        --accent: #7c5cff;
+        --accent-2: #22d3a6;
+        --font-display: "Roboto", "Noto Sans", sans-serif;
+        --font-mono: "JetBrainsMono NF", "Liberation Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .cap { position: absolute; left: 50%; bottom: 12vmin; transform: translateX(-50%); width: 80%; text-align: center;
+             font-size: 6vmin; font-weight: 900; line-height: 1.2; text-transform: uppercase; }
+      .w { display: inline-block; margin: 0 0.35em; color: var(--ink); opacity: 0.0; transform: translateY(1.5vmin) scale(0.9);
+           text-shadow: 0 0.4vmin 1.2vmin rgba(0,0,0,0.75), 0 0 0.3vmin #000; }
+      .w.hot { color: var(--accent-2); }
+      @media (orientation: portrait) { .cap { bottom: 30vh; font-size: 8vmin; } }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <div id="scene-1" class="clip" data-start="0" data-duration="6" data-track-index="0">
+        <div class="cap" id="cap"></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // CONTENT: words with timings in seconds. generate-subtitles writes them to <name>.words.js
+      const WORDS = [
+        { w: "This", s: 0.20, e: 0.45 }, { w: "is", s: 0.45, e: 0.80 }, { w: "an", s: 0.80, e: 0.95 },
+        { w: "animated", s: 0.95, e: 1.20 }, { w: "caption", s: 1.20, e: 1.75 }, { w: "made", s: 1.75, e: 2.40 },
+        { w: "word", s: 2.70, e: 3.10 }, { w: "by", s: 3.10, e: 3.30 }, { w: "word", s: 3.30, e: 3.90 },
+        { w: "with", s: 4.10, e: 4.45 }, { w: "plain", s: 4.45, e: 4.65 }, { w: "code", s: 4.65, e: 5.40 }
+      ];
+      const PER_LINE = 3;   // words per group on screen
+      const cap = document.getElementById("cap");
+      for (let i = 0; i < WORDS.length; i += PER_LINE) {
+        const group = WORDS.slice(i, i + PER_LINE);
+        const gid = "g" + i;
+        const start = group[0].s, end = (WORDS[i + PER_LINE] ? WORDS[i + PER_LINE].s : group[group.length - 1].e + 0.3);
+        group.forEach((wd, j) => {
+          const el = document.createElement("span");
+          el.className = "w " + gid; el.id = gid + "_" + j; el.textContent = wd.w; cap.appendChild(el);
+          tl.to(el, { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "back.out(3)" }, wd.s)
+            .set(el, { className: "w hot " + gid }, wd.s)
+            .set(el, { className: "w " + gid }, wd.e);
+        });
+        tl.set("." + gid, { display: "none" }, end);
+      }
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

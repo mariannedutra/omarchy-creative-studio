@@ -1,0 +1,274 @@
+#!/usr/bin/env bash
+# creative-studio — menu and CLI for the video/motion/AI workstation (uses gum, which ships with Omarchy).
+#
+#   creative-studio                 open the menu
+#   creative-studio open <app>      open an app (resolve, drift, kdenlive, losslesscut, handbrake, obs,
+#                                   friction, glaxnimate, blender, inkscape, krita, opentoonz, synfig)
+#   creative-studio diag            read-only diagnostics (check-studio.sh)
+#   creative-studio gpu             GPU diagnostics (check-gpu.sh)
+#   creative-studio folder <name>   open a folder (projects, assets, motion, ai, templates, exports, videos, ...)
+#   creative-studio docs            read the documentation
+#   creative-studio apps            list the known apps and whether they are installed
+#   creative-studio <command> ...   runs Scripts/<command>.sh if it exists (e.g. prepare-video, render-template)
+#
+# Nothing keeps running in the background: everything opens on demand.
+set -uo pipefail
+
+S="${CREATIVE_STUDIO_DIR:-$HOME/CreativeStudio}"
+SCRIPTS="$S/Scripts"
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+DRIFT_APPIMAGE="${DRIFT_APPIMAGE:-$(ls -1 "$HOME"/Applications/Drift-*-x86_64.AppImage 2>/dev/null | sort -V | tail -1)}"
+
+has() { command -v "$1" >/dev/null 2>&1; }
+interactive() { [[ -t 0 && -t 1 ]]; }
+say()  { if has gum; then gum style "$@"; else shift $(( $# - 1 )); echo "$1"; fi; }
+err()  { say --foreground 1 "✘ $*"; }
+pause() { interactive && { gum style --faint "Enter to go back"; read -r _; }; return 0; }
+
+# ---------------------------------------------------------------- apps
+# name | binary/path | description | where it comes from
+APPS=(
+  "resolve|/usr/local/bin/resolve-omarchy|DaVinci Resolve — main editor, color, Fairlight|Omarchy menu: Install > Editing"
+  "drift|DRIFT|Drift — editing driven by AI agents over MCP|./install.sh drift"
+  "kdenlive|kdenlive|Kdenlive — open-source editor|./install.sh packages"
+  "losslesscut|losslesscut|LosslessCut — cut without re-encoding|./install.sh aur"
+  "handbrake|ghb|HandBrake — convert and compress|./install.sh packages"
+  "obs|obs|OBS Studio — screen recording|Omarchy (preinstalled)"
+  "friction|friction|Friction — vector motion graphics|./install.sh aur"
+  "glaxnimate|glaxnimate|Glaxnimate — animated vectors, Lottie|./install.sh packages"
+  "blender|blender|Blender — 3D, Grease Pencil, VSE|./install.sh packages"
+  "inkscape|inkscape|Inkscape — vectors, logos, SVG|./install.sh packages"
+  "krita|krita|Krita — illustration and frame-by-frame animation|./install.sh packages"
+  "opentoonz|opentoonz|OpenToonz — traditional 2D animation|./install.sh packages"
+  "synfig|synfigstudio|Synfig Studio — vector 2D animation with bones|./install.sh packages"
+)
+
+app_field() { local name=$1 idx=$2 a; for a in "${APPS[@]}"; do IFS='|' read -r -a f <<<"$a"; [[ ${f[0]} == "$name" ]] && { echo "${f[$idx]}"; return 0; }; done; return 1; }
+
+app_bin() { local b; b=$(app_field "$1" 1) || return 1; [[ $b == DRIFT ]] && b=$DRIFT_APPIMAGE; echo "$b"; }
+
+app_installed() { local b; b=$(app_bin "$1") || return 1; [[ -n $b ]] && { [[ -x $b ]] || has "$b"; }; }
+
+open_app() {  # open_app <name> [args...]
+  local name=$1; shift
+  local b; b=$(app_bin "$name") || { err "unknown app: $name (see: creative-studio apps)"; return 1; }
+  if ! app_installed "$name"; then
+    err "$name is not installed (get it with: $(app_field "$name" 3))"
+    return 1
+  fi
+  setsid -f uwsm-app -- "$b" "$@" >/dev/null 2>&1
+}
+
+list_apps() {
+  local a
+  for a in "${APPS[@]}"; do
+    IFS='|' read -r -a f <<<"$a"
+    if app_installed "${f[0]}"; then printf '  \e[32m✔\e[0m %-12s %s\n' "${f[0]}" "${f[2]}"
+    else printf '  \e[31m✘\e[0m %-12s %s  (%s)\n' "${f[0]}" "${f[2]}" "${f[3]}"; fi
+  done
+}
+
+# ---------------------------------------------------------------- folders
+folder_path() {
+  case "$1" in
+    root|studio)   echo "$S" ;;
+    projects)      echo "$S/Projects" ;;
+    drift)         echo "$S/Projects/Drift" ;;
+    assets)        echo "$S/Assets" ;;
+    characters)    echo "$S/Characters" ;;
+    motion)        echo "$S/MotionGraphics" ;;
+    ai)            echo "$S/AI" ;;
+    automation)    echo "$S/Automation" ;;
+    templates)     echo "$S/Templates" ;;
+    exports)       echo "$S/Exports" ;;
+    videos)        echo "${VIDEOS_DIR:-$HOME/Videos}" ;;
+    *) return 1 ;;
+  esac
+}
+
+open_folder() {
+  local p; p=$(folder_path "$1") || { err "unknown folder: $1"; return 1; }
+  mkdir -p "$p"
+  setsid -f uwsm-app -- xdg-open "$p" >/dev/null 2>&1
+}
+
+# ---------------------------------------------------------------- submenus
+
+local_ai() {
+  local c f out
+  c=$(gum choose --header "Local AI (ComfyUI on 127.0.0.1)" \
+    "Open ComfyUI in the browser" "Generate an image (Z-Image Turbo)" "Edit an image from a reference (FLUX.2 klein)" \
+    "Remove background → PNG with alpha" "Stop ComfyUI (frees the VRAM)" "Back") || return 0
+  case $c in
+    Open*) "$SCRIPTS/comfyui.sh" open; pause ;;
+    Generate*) out=$(gum write --header "Prompt") || return 0
+            f=$(gum choose --header "Format" "1344x768 (16:9)" "768x1344 (9:16)" "1024x1024 (1:1)") || return 0
+            "$SCRIPTS/comfy-run.sh" t2i "$out" --w "${f%%x*}" --h "$(echo "${f#*x}" | cut -d' ' -f1)"; pause ;;
+    Edit*) f=$(gum file "$S") || return 0; out=$(gum write --header "Edit instruction") || return 0
+             "$SCRIPTS/comfy-run.sh" edit "$out" --ref "$f"; pause ;;
+    Remove*) f=$(gum file "$HOME") || return 0; "$SCRIPTS/comfy-run.sh" rmbg "$f"; pause ;;
+    Stop*) "$SCRIPTS/comfyui.sh" stop; pause ;;
+  esac
+}
+
+model_ids() { python3 -c "import json,sys;[print(m['id']) for m in json.load(open(sys.argv[1]))['models']]" "$S/AI/Models/catalog.json"; }
+
+model_manager() {
+  local c ids
+  "$SCRIPTS/manage-models.sh" status; echo
+  c=$(gum choose "See the catalog" "Install a model" "Verify sha256" "Remove a model" "Back") || return 0
+  case $c in
+    See*) "$SCRIPTS/manage-models.sh" list | less -S ;;
+    Install*) ids=$(model_ids | gum choose --no-limit) || return 0
+               "$SCRIPTS/manage-models.sh" plan $ids; gum confirm "Download?" && "$SCRIPTS/manage-models.sh" install $ids; pause ;;
+    Verify*) "$SCRIPTS/manage-models.sh" verify; pause ;;
+    Remove*) ids=$(model_ids | gum choose) || return 0
+              "$SCRIPTS/manage-models.sh" remove "$ids"; pause ;;
+  esac
+}
+
+pick_apps() {  # pick_apps <title> <app>...
+  local title=$1; shift
+  local items=() n
+  for n in "$@"; do
+    if app_installed "$n"; then items+=("$n — $(app_field "$n" 2 | sed 's/^[^—]*— //')")
+    else items+=("$n — (not installed: $(app_field "$n" 3))"); fi
+  done
+  local c; c=$(gum choose --header "$title" "${items[@]}" "← back") || return 0
+  [[ $c == "← back" ]] && return 0
+  open_app "${c%% —*}" || pause
+}
+
+video_automation() {
+  local c items=(
+    "prepare-video — prepare a folder of recordings"
+    "generate-subtitles — transcribe and make subtitles"
+    "export-aac — final delivery with AAC audio"
+    "media-info — technical properties"
+    "resolve-status — what is ready for Resolve"
+    "resolve-prep — convert _inbox to DNxHR")
+  has resolve-aac-fix && items+=("resolve-aac-fix — fix AAC audio")
+  c=$(gum choose --header "Video Automation" "${items[@]}" "← back") || return 0
+  case "$c" in
+    resolve-status*) "$SCRIPTS/resolve-status"; pause ;;
+    resolve-prep*)   "$SCRIPTS/resolve-prep" --dry-run; gum confirm "Convert for real?" && "$SCRIPTS/resolve-prep"; pause ;;
+    resolve-aac-fix*) resolve-aac-fix --help 2>&1 | head -30; pause ;;
+    prepare-video*)
+      local dir flags
+      dir=$(gum input --header "Folder with the recordings" --value "${VIDEOS_DIR:-$HOME/Videos}/a-roll/_inbox") || return 0
+      flags=$(gum choose --no-limit --header "Extra steps (space selects)" --subtitles --proxies --silence --scenes --resolve --stems | tr '\n' ' ')
+      "$SCRIPTS/prepare-video.sh" "$dir" --dry-run $flags
+      gum confirm "Run it for real?" && "$SCRIPTS/prepare-video.sh" "$dir" $flags
+      pause ;;
+    generate-subtitles*) local f; f=$(gum file "${VIDEOS_DIR:-$HOME/Videos}") || return 0; "$SCRIPTS/generate-subtitles.sh" "$f"; pause ;;
+    export-aac*) local f; f=$(gum file "${VIDEOS_DIR:-$HOME/Videos}") || return 0; "$SCRIPTS/export-aac.sh" "$f"; pause ;;
+    media-info*) local f; f=$(gum file "${VIDEOS_DIR:-$HOME/Videos}") || return 0; "$SCRIPTS/media-info.sh" "$f" --loudness; pause ;;
+  esac
+}
+
+folders_menu() {  # folders_menu <title> <folder>...
+  local title=$1; shift
+  local c; c=$(gum choose --header "$title" "$@" "← back") || return 0
+  [[ $c == "← back" ]] && return 0
+  open_folder "$c"
+}
+
+docs() {
+  local d="$REPO/docs" f
+  f=$(cd "$d" && gum choose --header "Documentation" ./*.md ../README.md 2>/dev/null) || return 0
+  [[ -f $d/$f ]] || return 0
+  bat --paging=always --style=plain --language=markdown "$d/$f" 2>/dev/null || less "$d/$f"
+}
+
+run_script() {  # run_script <name> [args]  — Scripts/<name>.sh
+  local n=$1; shift
+  if [[ -x $SCRIPTS/$n.sh ]]; then "$SCRIPTS/$n.sh" "$@"; else err "no such command: $n (see: creative-studio help)"; return 1; fi
+}
+
+code_to_video() {
+  local tool tpl fmt alpha=()
+  tool=$(gum choose --header "Code to Video — tool" hyperframes remotion manim motioncanvas "MotionGraphics folder" "← back") || return 0
+  case "$tool" in "← back") return 0 ;; "MotionGraphics folder") open_folder motion; return 0 ;; esac
+  if [[ $tool == motioncanvas ]]; then tpl=project
+  else
+    tpl=$("$SCRIPTS/render-template.sh" list | awk -v t="$tool:" '$0==t{f=1;next} /:$/{f=0} f{print $1}' | gum choose --header "Template ($tool)") || return 0
+  fi
+  fmt=$(gum choose --header "Format" landscape portrait square 4k) || return 0
+  gum confirm "Transparent background (ProRes 4444)?" --default=false && alpha=(--alpha)
+  "$SCRIPTS/render-template.sh" "$tool" "$tpl" "$fmt" "${alpha[@]}"
+  pause
+}
+
+project_library() {
+  local c
+  c=$(gum choose --header "Project Library" "New project" "Open folders (projects, drift, videos, exports)" "← back") || return 0
+  case "$c" in
+    New*)
+      local cat name fmt
+      cat=$(gum choose --header "Category" youtube clients experiments) || return 0
+      name=$(gum input --placeholder "Project name") || return 0; [[ -n $name ]] || return 0
+      fmt=$(gum choose --header "Format" 16x9 9x16) || return 0
+      run_script create-project "$cat" "$name" --format "$fmt"
+      pause ;;
+    Open*) folders_menu "Project Library" projects drift videos exports ;;
+  esac
+}
+
+maintenance() {
+  local c
+  c=$(gum choose --header "Maintenance" \
+    "check-studio — full diagnostics" \
+    "update-studio — see available updates (installs nothing)" \
+    "backup-studio — back up your own work (.tar.zst)" \
+    "omarchy-update — update the system (asks for your password)" \
+    "← back") || return 0
+  case "$c" in
+    check-studio*) run_script check-studio; pause ;;
+    update-studio*) run_script update-studio; pause ;;
+    backup-studio*) run_script backup-studio; pause ;;
+    omarchy-update*) omarchy-update; pause ;;
+  esac
+}
+
+menu() {
+  has gum || { echo "gum not found"; exit 1; }
+  while true; do
+    clear
+    gum style --border rounded --padding "0 2" --bold "CREATIVE STUDIO / OMARCHY"
+    local c
+    c=$(gum choose --height 18 \
+      "01  Video Editing" "02  Motion Graphics" "03  Character Animation" "04  Local AI Generation" \
+      "05  Code to Video" "06  Video Automation" "07  Music Studio" "08  Asset Library" \
+      "09  Model Manager" "10  Project Library" "11  GPU & System Diagnostics" "12  Documentation" \
+      "13  Maintenance" "    Quit") || exit 0
+    case "${c:0:2}" in
+      01) pick_apps "Video Editing" resolve drift kdenlive losslesscut handbrake obs ;;
+      02) pick_apps "Motion Graphics" friction glaxnimate blender inkscape ;;
+      03) pick_apps "Character Animation" krita opentoonz synfig blender ;;
+      04) local_ai ;;
+      05) code_to_video ;;
+      06) video_automation ;;
+      07) if has music-studio; then music-studio
+          else err "Music Studio not found (github.com/mariannedutra/omarchy-music-studio)"; pause; fi ;;
+      08) open_folder assets ;;
+      09) model_manager ;;
+      10) project_library ;;
+      11) run_script check-gpu; pause ;;
+      12) docs ;;
+      13) maintenance ;;
+      *) exit 0 ;;
+    esac
+  done
+}
+
+case "${1:-menu}" in
+  menu)        menu ;;
+  open)        shift; [[ $# -ge 1 ]] || { err "usage: creative-studio open <app>"; exit 2; }; open_app "$@" ;;
+  apps)        list_apps ;;
+  folder)      shift; open_folder "${1:-root}" ;;
+  diag|check)  shift; run_script check-studio "$@" ;;
+  gpu)         shift; run_script check-gpu "$@" ;;
+  docs)        docs ;;
+  -h|--help|help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)           n=$1; shift; run_script "$n" "$@" ;;
+esac

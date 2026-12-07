@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Creative Studio
+GenericName=Video, motion graphics and AI workstation
+Comment=Menu: Resolve, Drift, Kdenlive, Blender, motion graphics, automation, local AI and diagnostics
+Exec=omarchy-launch-or-focus-tui creative-studio
+Terminal=false
+Type=Application
+Icon=applications-graphics
+Categories=AudioVideo;Video;Graphics;
+Keywords=video;motion;animation;studio;drift;resolve;
+StartupNotify=false
